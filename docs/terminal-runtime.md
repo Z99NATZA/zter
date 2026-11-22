@@ -206,8 +206,8 @@ background image follows the window while the terminal grid remains at its last
 applied size. After the window allocation is stable for `120ms`, zter applies
 its latest grid.
 
-App-owned surfaces do not use shadows. The terminal window has a transparent
-`1px` outer border with square corners. The terminal content surface uses a
+App-owned surfaces do not use shadows. The terminal window has no outer border
+and square corners. The terminal content surface uses a
 theme-colored top border as the only header/content divider. In mini and hidden
 header modes that border stays `1px` but turns transparent, so no line shows and
 the terminal grid does not shift. The surface's top, right, bottom, and left
@@ -215,7 +215,7 @@ inner padding are independently configurable from `0px` through `128px` and
 default to `16px`. The GTK titlebar's theme border is disabled so it
 does not create a second dark line. The background image does not add borders or
 shrink with terminal padding. Window-manager or compositor decoration remains
-system-owned and may include an outer window shadow beyond the app border.
+system-owned and may include an outer window shadow beyond the window edge.
 
 The unified header, inactive tabs, hover fills, active tabs, borders, drop
 targets, menus, settings controls, and dialogs derive their colors from the

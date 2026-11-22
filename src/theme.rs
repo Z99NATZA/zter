@@ -318,7 +318,7 @@ fn application_css_for(theme: Theme, terminal_padding: TerminalPadding) -> Strin
             background-image: none;
             color: {};
             box-shadow: none;
-            border: 1px solid transparent;
+            border-width: 0;
             border-radius: 0;
         }}
         window.zter-window .zter-mini-header {{
@@ -1367,7 +1367,7 @@ mod tests {
         let (window_rule, _) = window_rule.split_once('}').unwrap();
 
         assert!(window_rule.contains("background-color: transparent"));
-        assert!(window_rule.contains("border: 1px solid transparent;"));
+        assert!(window_rule.contains("border-width: 0;"));
     }
 
     #[test]
