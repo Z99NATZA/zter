@@ -348,11 +348,7 @@ mod tests {
         }]);
         let bindings = bindings(value);
         let runtime = RuntimeKeyBindings::with_keycode_resolver(&bindings, |key| {
-            if key == gdk::Key::c {
-                vec![54]
-            } else {
-                vec![]
-            }
+            if key == gdk::Key::c { vec![54] } else { vec![] }
         });
         let control = gdk::ModifierType::CONTROL_MASK;
 

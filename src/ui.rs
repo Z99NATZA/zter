@@ -66,6 +66,8 @@ const SUPER_MINUS: &[u8] = b"\x1b[45;9u";
 const SUPER_EQUAL: &[u8] = b"\x1b[61;9u";
 const SUPER_COMMA: &[u8] = b"\x1b[44;9u";
 const SUPER_PERIOD: &[u8] = b"\x1b[46;9u";
+const SUPER_J: &[u8] = b"\x1b[106;9u";
+const SUPER_K: &[u8] = b"\x1b[107;9u";
 const CODEX_ACTION_REQUIRED_STATUS: &str = "[ ! ] Action Required";
 const TERMINAL_STATUS_GLYPHS: [char; 16] = [
     '⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏', '◐', '◑', '✦', '✋', '✳', '◇',
@@ -111,14 +113,16 @@ enum ForegroundProcessShortcut {
 }
 
 #[derive(Debug, Eq, PartialEq)]
-struct SuperPunctuationKeycodes {
+struct SuperForwardedKeycodes {
     minus: Vec<u32>,
     equal: Vec<u32>,
     comma: Vec<u32>,
     period: Vec<u32>,
+    j: Vec<u32>,
+    k: Vec<u32>,
 }
 
-impl SuperPunctuationKeycodes {
+impl SuperForwardedKeycodes {
     fn for_display(display: &gtk::gdk::Display) -> Self {
         Self::with_keycode_resolver(|key| keycodes_for_keyval(display, key))
     }
@@ -136,6 +140,8 @@ impl SuperPunctuationKeycodes {
             equal: resolve(&[gtk::gdk::Key::equal, gtk::gdk::Key::Thai_chochang]),
             comma: resolve(&[gtk::gdk::Key::comma, gtk::gdk::Key::Thai_moma]),
             period: resolve(&[gtk::gdk::Key::period, gtk::gdk::Key::Thai_saraaimaimuan]),
+            j: resolve(&[gtk::gdk::Key::j, gtk::gdk::Key::Thai_maiek]),
+            k: resolve(&[gtk::gdk::Key::k, gtk::gdk::Key::Thai_saraa]),
         }
     }
 }
@@ -3568,12 +3574,12 @@ fn install_extended_key_forwarding(terminal: &vte4::Terminal) {
     let controller = gtk::EventControllerKey::new();
     controller.set_propagation_phase(gtk::PropagationPhase::Capture);
     let terminal_weak = terminal.downgrade();
-    let punctuation_keycodes = SuperPunctuationKeycodes::for_display(&terminal.display());
+    let punctuation_keycodes = SuperForwardedKeycodes::for_display(&terminal.display());
     let zero_keycodes = control_zero_keycodes(|key| keycodes_for_keyval(&terminal.display(), key));
 
     controller.connect_key_pressed(move |_, _, keycode, modifiers| {
         let sequence = control_zero_sequence(keycode, modifiers, &zero_keycodes)
-            .or_else(|| super_punctuation_sequence(keycode, modifiers, &punctuation_keycodes));
+            .or_else(|| super_forwarded_sequence(keycode, modifiers, &punctuation_keycodes));
         let Some(sequence) = sequence else {
             return gtk::glib::Propagation::Proceed;
         };
@@ -3616,10 +3622,10 @@ fn control_zero_sequence(
     }
 }
 
-fn super_punctuation_sequence(
+fn super_forwarded_sequence(
     keycode: u32,
     modifiers: gtk::gdk::ModifierType,
-    keycodes: &SuperPunctuationKeycodes,
+    keycodes: &SuperForwardedKeycodes,
 ) -> Option<&'static [u8]> {
     let relevant_modifiers = gtk::gdk::ModifierType::CONTROL_MASK
         | gtk::gdk::ModifierType::SHIFT_MASK
@@ -3639,6 +3645,10 @@ fn super_punctuation_sequence(
         Some(SUPER_COMMA)
     } else if keycodes.period.contains(&keycode) {
         Some(SUPER_PERIOD)
+    } else if keycodes.j.contains(&keycode) {
+        Some(SUPER_J)
+    } else if keycodes.k.contains(&keycode) {
+        Some(SUPER_K)
     } else {
         None
     }
@@ -4728,40 +4738,52 @@ mod tests {
     }
 
     #[test]
-    fn super_punctuation_physical_keys_are_forwarded_as_csi_u() {
+    fn super_forwarded_physical_keys_are_forwarded_as_csi_u() {
         let super_key = gtk::gdk::ModifierType::SUPER_MASK;
-        let keycodes = SuperPunctuationKeycodes {
+        let keycodes = SuperForwardedKeycodes {
             minus: vec![20],
             equal: vec![21],
             comma: vec![59],
             period: vec![60],
+            j: vec![36],
+            k: vec![37],
         };
 
         assert_eq!(
-            super_punctuation_sequence(20, super_key, &keycodes),
+            super_forwarded_sequence(20, super_key, &keycodes),
             Some(SUPER_MINUS)
         );
         assert_eq!(
-            super_punctuation_sequence(21, super_key, &keycodes),
+            super_forwarded_sequence(21, super_key, &keycodes),
             Some(SUPER_EQUAL)
         );
         assert_eq!(
-            super_punctuation_sequence(59, super_key, &keycodes),
+            super_forwarded_sequence(59, super_key, &keycodes),
             Some(SUPER_COMMA)
         );
         assert_eq!(
-            super_punctuation_sequence(60, super_key, &keycodes),
+            super_forwarded_sequence(60, super_key, &keycodes),
             Some(SUPER_PERIOD)
+        );
+        assert_eq!(
+            super_forwarded_sequence(36, super_key, &keycodes),
+            Some(SUPER_J)
+        );
+        assert_eq!(
+            super_forwarded_sequence(37, super_key, &keycodes),
+            Some(SUPER_K)
         );
     }
 
     #[test]
-    fn super_punctuation_keycodes_resolve_from_thai_kedmanee_symbols() {
-        let keycodes = SuperPunctuationKeycodes::with_keycode_resolver(|key| match key {
+    fn super_forwarded_keycodes_resolve_from_thai_kedmanee_symbols() {
+        let keycodes = SuperForwardedKeycodes::with_keycode_resolver(|key| match key {
             gtk::gdk::Key::Thai_khokhai => vec![20],
             gtk::gdk::Key::Thai_chochang => vec![21],
             gtk::gdk::Key::Thai_moma => vec![59],
             gtk::gdk::Key::Thai_saraaimaimuan => vec![60],
+            gtk::gdk::Key::Thai_maiek => vec![36],
+            gtk::gdk::Key::Thai_saraa => vec![37],
             _ => Vec::new(),
         });
 
@@ -4769,21 +4791,26 @@ mod tests {
         assert_eq!(keycodes.equal, vec![21]);
         assert_eq!(keycodes.comma, vec![59]);
         assert_eq!(keycodes.period, vec![60]);
+        assert_eq!(keycodes.j, vec![36]);
+        assert_eq!(keycodes.k, vec![37]);
     }
 
     #[test]
-    fn super_punctuation_forwarding_rejects_other_keys_and_modifiers() {
+    fn super_forwarded_forwarding_rejects_other_keys_and_modifiers() {
         let super_key = gtk::gdk::ModifierType::SUPER_MASK;
-        let keycodes = SuperPunctuationKeycodes {
+        let keycodes = SuperForwardedKeycodes {
             minus: vec![20],
             equal: vec![21],
             comma: vec![59],
             period: vec![60],
+            j: vec![36],
+            k: vec![37],
         };
 
-        assert_eq!(super_punctuation_sequence(61, super_key, &keycodes), None);
+        assert_eq!(super_forwarded_sequence(61, super_key, &keycodes), None);
+        assert_eq!(super_forwarded_sequence(38, super_key, &keycodes), None);
         assert_eq!(
-            super_punctuation_sequence(
+            super_forwarded_sequence(
                 20,
                 super_key | gtk::gdk::ModifierType::SHIFT_MASK,
                 &keycodes
@@ -4791,7 +4818,15 @@ mod tests {
             None
         );
         assert_eq!(
-            super_punctuation_sequence(20, gtk::gdk::ModifierType::ALT_MASK, &keycodes),
+            super_forwarded_sequence(
+                36,
+                super_key | gtk::gdk::ModifierType::SHIFT_MASK,
+                &keycodes
+            ),
+            None
+        );
+        assert_eq!(
+            super_forwarded_sequence(20, gtk::gdk::ModifierType::ALT_MASK, &keycodes),
             None
         );
     }

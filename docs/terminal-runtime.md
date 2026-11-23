@@ -146,12 +146,13 @@ scrolls to input on a keystroke, hides the pointer while typing, and recognizes
 OSC 8 hyperlinks. Control-primary-clicking a recognized hyperlink opens its URI
 with the system-default handler. Other primary clicks retain their terminal
 behavior.
-`Super+-`, `Super+=`, `Super+,`, and `Super+.` use the corresponding physical
-punctuation-key positions and are forwarded to the terminal child as CSI-u
-extended keys. The positions resolve from both US and Thai Kedmanee symbols,
-so they keep working when either keyboard layout is active and applications can
-distinguish them from their unmodified characters. Other Super-modified keys
-retain VTE's native behavior.
+`Super+-`, `Super+=`, `Super+,`, `Super+.`, `Super+J`, and `Super+K` use the
+corresponding physical key positions and are forwarded to the terminal child as
+CSI-u extended keys. The positions resolve from both US and Thai Kedmanee
+symbols (`J` and `K` are the Kedmanee `่` and `า` keys), so they keep working
+when either keyboard layout is active and applications can distinguish them
+from their unmodified characters. Other Super-modified keys retain VTE's native
+behavior.
 
 `Ctrl+0` on the physical top-row zero key is forwarded as CSI-u `ESC [ 48 ; 5 u`,
 so terminal applications such as Neovim can distinguish it from plain `0`.
