@@ -7,8 +7,10 @@
 - Developed on Ubuntu
 ```
 
-![Terminal interface](docs/images/terminal-interface-1.png)
-![Terminal interface2](docs/images/terminal-interface-2.png)
+<p>
+  <img src="docs/images/terminal-interface-1.png" alt="Terminal interface" width="40%">
+  <img src="docs/images/terminal-interface-2.png" alt="Terminal interface2" width="40%">
+</p>
 
 ## Installation
 
@@ -23,7 +25,7 @@ sudo apt install build-essential pkg-config libgtk-4-dev libvte-2.91-gtk4-dev
 
 ```
 
-## Run | [More...](docs/run.md)
+## Run [More](docs/run.md)
 
 ```bash
 # Clone
