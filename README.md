@@ -1,15 +1,15 @@
 # zter
 
 ```text
-- Date format Y-m-d
 - Project created at 2026-08-24
-- README.md updated at 2026-09-04
 - Developed on Ubuntu
 ```
 
 <p>
-  <img src="docs/images/terminal-interface-1.png" alt="Terminal interface" width="40%">
-  <img src="docs/images/terminal-interface-2.png" alt="Terminal interface2" width="40%">
+  <img src="docs/images/preview_01.png" alt="Terminal preview 01" width="49%">
+  <img src="docs/images/preview_02.png" alt="Terminal preview 02" width="49%">
+  <img src="docs/images/preview_03.png" alt="Terminal preview 03" width="49%">
+  <img src="docs/images/preview_04.png" alt="Terminal preview 04" width="49%">
 </p>
 
 ## Installation
